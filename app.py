@@ -26,7 +26,7 @@ st.markdown("""
     [data-testid="stMain"] { overflow-x: hidden; }
     .stApp button[kind="primary"], .stApp button[data-testid="stBaseButton-primary"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #fff !important; }
     .stApp button[kind="primary"]:disabled, .stApp button[data-testid="stBaseButton-primary"]:disabled { background: #9aa5c4 !important; border-color: #9aa5c4 !important; }
-    .stApp button[data-testid="stBaseButton-segmented_controlActive"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #fff !important; }
+    .stApp button[data-testid="stBaseButton-segmented_controlActive"], .stApp button[data-variant="segmented_control"][aria-checked="true"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #fff !important; }
 
     .em-bar { background: #9a3412; color: #fff; width: 100vw; margin-left: calc(50% - 50vw); box-sizing: border-box; padding: 14px 64px 14px 24px; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: center; font-size: 16px; }
     .em-bar.slim { padding: 9px 64px 9px 24px; font-size: 15px; }
@@ -49,13 +49,14 @@ st.markdown("""
     .how-box a { padding: 9px 16px; border-radius: 8px; background: #fff; border: 1px solid #3b82f6; color: #1E3A8A !important; font-weight: 700; text-decoration: none !important; }
     .need { text-align: center; color: #5b6270; font-size: 14px; }
 
+    .st-key-tools label, .st-key-tools2 label { font-weight: 700; }
     .miss-box { background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; padding: 8px 16px; color: #7c2d12; margin: 6px 0; }
     .total-banner { background: #f0f7ff !important; border: 1px solid #3b82f6; border-radius: 8px; padding: 9px 16px; color: #1E3A8A; font-weight: 700; font-size: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; margin: 6px 0; }
     .total-banner .c { color: #31333f; font-size: 16px; }
     .total-banner .d { font-size: 16px; }
     .merged-table { width: 100%; border-collapse: collapse; text-align: center; font-family: sans-serif; margin-bottom: 0 !important; }
     .merged-table th { background: #f8f9fa !important; border: 1px solid #dee2e6 !important; padding: 5px 2px; font-weight: bold; white-space: nowrap; }
-    .merged-table td { border: 1px solid #dee2e6 !important; padding: 4px 2px; vertical-align: middle; font-weight: bold !important; }
+    .merged-table td { -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #dee2e6 !important; padding: 4px 2px; vertical-align: middle; font-weight: bold !important; }
     .merged-table tr.hr td { border-top: 2px solid #1E3A8A !important; }
     .sum-cell { color: #1E3A8A; background: #fff !important; }
     .print-row { display: flex; flex-direction: row; gap: 15px; width: 100%; }
@@ -364,16 +365,15 @@ def build_magazine(pax_tables, gate_tables):
     miss['p_val'] = miss['승객수'].fillna(0).astype(int)
     return final, miss
 
-def generate_table_html(df, title, color, tint, font_size, search):
+def generate_table_html(df, title, color, tint, search):
     count = int(df['p_val'].sum()) if not df.empty else 0
     out = f"<div class='print-col'><div class='side-h' style='color:{color};'>{title} ({count:,}명)</div>"
     if df.empty: return out + "<div style='text-align:center; padding:20px; border:1px solid #ddd;'>데이터 없음</div></div>"
 
     df = df.sort_values('시간').reset_index(drop=True)
-    size = f"font-size:{font_size}px !important;"
     heads = [("예상시간", "14%"), ("시간", "12%"), ("편명", "14%"), ("출발지", "auto"), ("게이트", "11%"), ("승객", "11%"), ("합계", "11%")]
     out += '<table class="merged-table"><thead><tr>'
-    out += "".join(f'<th style="width:{w}; {size}">{h}</th>' for h, w in heads) + '</tr></thead><tbody>'
+    out += "".join(f'<th style="width:{w};">{h}</th>' for h, w in heads) + '</tr></thead><tbody>'
 
     counts = df['hour'].value_counts()
     sums = df.groupby('hour')['p_val'].sum()
@@ -387,13 +387,13 @@ def generate_table_html(df, title, color, tint, font_size, search):
             bg = "#DCEFFD" if flt.startswith("DL") else "#FCE4EC" if flt.startswith("OZ") else ""
         elif tint == TINT_OPTIONS[2]:
             bg = {16: "#E3F3FC", 17: "#FFF8D2", 18: "#FFE6EE"}.get(h, "")
-        td = f'<td style="{size}' + (f' background-color:{bg} !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;' if bg else '') + '">'
+        td = f'<td style="background-color:{bg};">' if bg else '<td>'
         new_hour = h not in seen
         out += '<tr class="hr">' if new_hour and seen else '<tr>'
         cells = ["", row['시간'], flt, row['출발지'], row['게이트'], row['p_display']]
         out += "".join(f"{td}{html.escape(str(c))}</td>" for c in cells)
         if new_hour:
-            out += f'<td rowspan="{counts[h]}" class="sum-cell" style="font-size:{font_size + 1}px !important;">{sums[h]:,}</td>'
+            out += f'<td rowspan="{counts[h]}" class="sum-cell">{sums[h]:,}</td>'
             seen.add(h)
         out += '</tr>'
     return out + '</tbody></table></div>'
@@ -503,6 +503,7 @@ def result_view():
         .stApp .block-container { max-width: 1160px; padding-top: 0 !important; padding-bottom: 40px; }
         .stApp div[data-testid="stVerticalBlock"] { gap: 6px; }
         .em-bar { margin-top: -6px; }
+        .st-key-tools { padding-top: 26px; }
         </style><div class='em-bar slim'><div><b>비상용 잡지</b> · 올린 파일로 만든 화면이라 게이트가 바뀌어도 자동으로 고쳐지지 않습니다</div></div>""", unsafe_allow_html=True)
 
     _, _, pax_tables, gate_tables = load_tables(ss.kept_pax, ss.kept_gate, ss.dl)
@@ -546,8 +547,9 @@ def result_view():
     tables = ""
     for name, color in (("동편", "#2563EB"), ("서편", "#DC2626")):
         if side in ("전체", name):
-            tables += generate_table_html(final[final['구역'] == name], name, color, tint, size, search)
-    st.markdown(f"<div class='print-row'>{tables}</div>", unsafe_allow_html=True)
+            tables += generate_table_html(final[final['구역'] == name], name, color, tint, search)
+    fonts = f".merged-table th, .merged-table td {{ font-size: {size}px !important; }} .merged-table td.sum-cell {{ font-size: {size + 1}px !important; }}"
+    st.markdown(f"<style>{fonts}</style><div class='print-row'>{tables}</div>", unsafe_allow_html=True)
 
 CAPTURE_HTML = """
                 <style>

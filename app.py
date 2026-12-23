@@ -40,6 +40,7 @@ st.markdown("""
     .step-h .num { width: 28px; height: 28px; border-radius: 50%; background: #31333f; color: #fff; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
     .ok-box { border: 1px solid #a7d7c0; background: #f1fbf6; border-radius: 10px; padding: 12px 16px; color: #065f46; }
     .bad-box { border: 1px solid #fda4af; background: #fff1f2; border-radius: 10px; padding: 12px 16px; color: #9f1239; }
+    .ok-box, .bad-box { margin-bottom: 14px; }
     .ok-box .r, .bad-box .r { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; }
     .ok-box .r span, .bad-box .r span { word-break: break-all; }
     .ok-box .r b { white-space: nowrap; }
@@ -454,9 +455,7 @@ def load_tables(pax_files, gate_files, dl_values):
 
 # --- [화면 1: 파일 올리기] ---
 def upload_view():
-    st.markdown(f"""<style>.stApp .block-container {{ max-width: 720px; padding-top: 0 !important; padding-bottom: 56px; }} .em-bar {{ margin-top: -16px; }}</style>
-        <div class='em-bar'><div><b>비상용 잡지입니다.</b> 여기 올린 파일은 저장되지 않고, 실시간 잡지에도 나오지 않습니다.</div>
-        <div class='em-links'><a class='main' href='{PAX_SITE}' target='_blank'>승객 수 파일 저장으로</a><a href='{LIVE_SITE}' target='_blank'>실시간 잡지로</a></div></div>""", unsafe_allow_html=True)
+    st.markdown(f"""<style>.stApp .block-container {{ max-width: 720px; padding-top: 0 !important; padding-bottom: 56px; }} .em-bar {{ margin-top: -16px; }}</style><div class='em-bar'><div><b>비상용 잡지입니다.</b> 여기 올린 파일은 저장되지 않고, 실시간 잡지에도 나오지 않습니다.</div><div class='em-links'><a class='main' href='{PAX_SITE}' target='_blank'>승객 수 파일 저장으로</a><a href='{LIVE_SITE}' target='_blank'>실시간 잡지로</a></div></div>""", unsafe_allow_html=True)
     st.markdown("<div class='pg-title'>비상용 환승부 잡지</div><div class='pg-lead'>실시간 잡지가 안 열릴 때, 파일을 올려 바로 만듭니다</div>", unsafe_allow_html=True)
 
     st.markdown("<div class='step-h'><span class='num'>1</span>어느 날짜 잡지인가요?</div>", unsafe_allow_html=True)
@@ -504,8 +503,7 @@ def result_view():
         .stApp .block-container { max-width: 1160px; padding-top: 0 !important; padding-bottom: 40px; }
         .stApp div[data-testid="stVerticalBlock"] { gap: 6px; }
         .em-bar { margin-top: -6px; }
-        </style>
-        <div class='em-bar slim'><div><b>비상용 잡지</b> · 올린 파일로 만든 화면이라 게이트가 바뀌어도 자동으로 고쳐지지 않습니다</div></div>""", unsafe_allow_html=True)
+        </style><div class='em-bar slim'><div><b>비상용 잡지</b> · 올린 파일로 만든 화면이라 게이트가 바뀌어도 자동으로 고쳐지지 않습니다</div></div>""", unsafe_allow_html=True)
 
     _, _, pax_tables, gate_tables = load_tables(ss.kept_pax, ss.kept_gate, ss.dl)
     if not pax_tables or not gate_tables:
